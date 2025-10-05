@@ -1,0 +1,14 @@
+{
+  "name": "PeakFrame",
+  "description": "PeakFrame is a Base Mini App built with Zara.",
+  "image": "https://dummyimage.com/1200x628/0a0b0d/ffffff.png&text=OG",
+  "external_url": "https://ac46100f-9977-4f9f-a45a-34c1576bfe6c.vercel.app",
+  "properties": {
+    "app": {
+      "name": "PeakFrame",
+      "description": "PeakFrame is a Base Mini App built with Zara.",
+      "url": "https://ac46100f-9977-4f9f-a45a-34c1576bfe6c.vercel.app",
+      "icon": "https://0co.to/images/zara-2.png"
+    }
+  }
+}
