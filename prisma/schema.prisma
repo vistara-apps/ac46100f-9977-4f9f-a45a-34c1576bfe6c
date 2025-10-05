@@ -1,0 +1,107 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  walletAddress      String   @id
+  fid                String?
+  createdAt          DateTime @default(now())
+  subscriptionStatus String   @default("free") // "free" | "unlimited"
+  subscriptionExpiry DateTime?
+
+  // Relations
+  collections      Collection[]
+  unlockedGalleries UnlockedGallery[]
+
+  @@map("users")
+}
+
+model Gallery {
+  id            String   @id @default(cuid())
+  name          String
+  description   String
+  tags          String[] // Array of tag strings
+  isPremium     Boolean  @default(false)
+  unlockPrice   Int      @default(0) // Price in cents
+  qualityScore  Int      @default(0) // 1-100
+  curationType  String   @default("ai") // "ai" | "human" | "hybrid"
+  imageCount    Int      @default(0)
+  coverImageUrl String
+  createdAt     DateTime @default(now())
+  refreshedAt   DateTime @default(now())
+
+  // Relations
+  images           Image[]
+  unlockedGalleries UnlockedGallery[]
+
+  @@map("galleries")
+}
+
+model Image {
+  id             String  @id @default(cuid())
+  galleryId      String
+  url            String
+  thumbnailUrl   String
+  tags           String[] // Array of tag strings
+  resolution     String
+  qualityScore   Int     @default(0) // 1-100
+  perceptualHash String
+  sourceUrl      String
+  metadata       Json?   // JSON metadata from image analysis
+
+  // Relations
+  gallery Gallery @relation(fields: [galleryId], references: [id], onDelete: Cascade)
+
+  @@map("images")
+}
+
+model Collection {
+  id            String   @id @default(cuid())
+  userId        String
+  name          String
+  isPrivate     Boolean  @default(false)
+  sharedFrameUrl String?
+  imageIds      String[] // Array of image IDs
+  customTags    String[] // Array of custom tag strings
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @default(now())
+
+  // Relations
+  user User @relation(fields: [userId], references: [walletAddress], onDelete: Cascade)
+
+  @@map("collections")
+}
+
+model UnlockedGallery {
+  userId     String
+  galleryId  String
+  unlockedAt DateTime @default(now())
+  paymentHash String
+
+  // Relations
+  user   User   @relation(fields: [userId], references: [walletAddress], onDelete: Cascade)
+  gallery Gallery @relation(fields: [galleryId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, galleryId])
+  @@map("unlocked_galleries")
+}
+
+model SearchIndex {
+  query         String
+  resultGalleryIds String[] // Array of gallery IDs
+  semanticEmbedding Float[]  // Vector embedding
+  queriedCount  Int      @default(0)
+  lastUpdated   DateTime @default(now())
+
+  @@id([query])
+  @@map("search_index")
+}
+
